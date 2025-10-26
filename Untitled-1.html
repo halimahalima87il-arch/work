@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>موقع الفيديو + الشريط الزمني</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: black;
+      font-family: "Tahoma", sans-serif;
+      color: white;
+    }
+
+    /* الفيديو */
+    video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      background: black;
+    }
+
+    /* الشريط السفلي */
+    .ticker {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 100%;
+      background: rgba(200, 0, 0, 0.9);
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+      overflow: hidden;
+      z-index: 10;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      border-top: 3px solid yellow;
+      direction: rtl;
+      transition: background 1s ease; /* تأثير التغيير الناعم */
+    }
+
+    /* حركة النص من اليسار إلى اليمين */
+    @keyframes scroll-right {
+      0% { transform: translateX(-20%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .ticker-content {
+      display: inline-flex;
+      white-space: nowrap;
+      animation: scroll-right 70s linear infinite; /* سرعة متوسطة للقراءة */
+      align-items: center;
+    }
+
+    .ticker-content span {
+      display: inline-block;
+      padding: 0 30px;
+    }
+
+    .ticker-content img {
+      height: 40px;
+      vertical-align: middle;
+      margin: 0 15px;
+    }
+
+    /* التاريخ والوقت */
+    .datetime {
+      position: fixed;
+      top: 10px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 18px;
+      font-weight: bold;
+      z-index: 20;
+      border: 1px solid yellow;
+      color: #fff;
+      text-shadow: 1px 1px 3px black;
+      line-height: 1.2;
+      text-align: center;
+      white-space: normal;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- الفيديو -->
+  <video id="myVideo" autoplay playsinline></video>
+
+  <!-- التاريخ والوقت -->
+  <div class="datetime" id="datetime"></div>
+
+  <!-- الشريط السفلي -->
+  <div class="ticker">
+    <div class="ticker-content">
+      <span>
+        نرحب بكم في مدرسة الجعفرية الثانوية المهنية للبنات التي تسعى لأن تكون منارةً للعلم والعمل، حيث نسير على خطى وزارة التربية والتعليم في ترسيخ القيم الوطنية، وتحقيق رؤية تعليمية متطورة. نشارككم ثمار الجهود الطيبة والإنجازات التي رسمت مساراً مشرقاً للمدرسة. نفخر بطلابنا الذين يجسّدون روح المسؤولية والإبداع في كل نشاط ومبادرة ونتمنى لكم زيارةً مثمرة ومليئة بالفخر والعطاء
+      </span>
+
+      <img src="وزارة.png" alt="شعار وزارة التربية والتعليم" />
+
+      <span>
+        إعداد طالبات ثاني ثانوي تكنولوجيا المعلومات BTEC بقيادة مديرة المدرسة كفى القرالة بإشراف المنهدسة نسرين الصرايرة والمعلمة مجد الصرايرة.
+      </span>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById("myVideo");
+
+    // ترتيب الفيديوهات
+    const videos = [
+      "بداية 1.MP4",
+      "مدرسة.MP4",
+      "WhatsApp Video 2025-10-23 at 9.16.32 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.15.32 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.15.15 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.14.57 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.14.45 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.14.34 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.13.23 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.13.07 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.12.58 AM.MP4",
+      "WhatsApp Video 2025-10-23 at 9.12.49 AM.MP4"
+    ];
+
+    let currentIndex = 0;
+
+    // تشغيل أول فيديو
+    function playVideo(index) {
+      if (index < videos.length) {
+        video.src = videos[index];
+        video.load();
+        video.play().catch(err => console.warn("منع التشغيل التلقائي:", err));
+      } else {
+        // عند الانتهاء من كل الفيديوهات، أعد التشغيل من البداية
+        currentIndex = 0;
+        playVideo(currentIndex);
+      }
+    }
+
+    // عند نهاية الفيديو، شغّل التالي
+    video.addEventListener("ended", () => {
+      currentIndex++;
+      playVideo(currentIndex);
+    });
+
+    // تشغيل الفيديو الأول عند تحميل الصفحة
+    window.addEventListener("load", async () => {
+      try {
+        video.muted = false;
+        await video.play();
+      } catch (err) {
+        console.warn("🔇 تم منع التشغيل التلقائي بالصوت، بانتظار تفاعل المستخدم...");
+        video.muted = true;
+        playVideo(currentIndex);
+      }
+    });
+
+    // عند النقر فعّل الصوت
+    document.body.addEventListener("click", async () => {
+      if (video.muted) {
+        video.muted = false;
+        try {
+          await video.play();
+          console.log("🎵 تم تشغيل الفيديو بالصوت بعد تفاعل المستخدم");
+        } catch (err) {
+          console.error(err);
+        }
+      }
+    });
+
+    // تحديث الوقت والتاريخ مع حذف كلمة "في" وعرض الوقت فوق التاريخ
+    function updateDateTime() {
+      const now = new Date();
+
+      // خيارات التاريخ فقط (بدون الوقت)
+      const dateOptions = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      };
+
+      // خيارات الوقت فقط (بدون التاريخ)
+      const timeOptions = {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      };
+
+      const timeString = now.toLocaleTimeString('ar-EG', timeOptions);
+      const dateString = now.toLocaleDateString('ar-EG', dateOptions);
+
+      // نعرض الوقت في السطر الأول والتاريخ في السطر الثاني بدون كلمة "في"
+      document.getElementById('datetime').innerHTML = `${timeString}<br>${dateString}`;
+    }
+
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    // تشغيل أول فيديو عند البداية
+    playVideo(currentIndex);
+
+    // تغيير لون الشريط السفلي تلقائياً
+    const ticker = document.querySelector('.ticker');
+
+    const colors = [
+      'rgba(200, 0, 0, 0.9)',      // أحمر
+      'rgba(0, 150, 0, 0.9)',      // أخضر
+      'rgba(0, 0, 200, 0.9)',      // أزرق
+      'rgba(200, 200, 0, 0.9)',    // أصفر
+      'rgba(150, 0, 150, 0.9)'     // بنفسجي
+    ];
+
+    let colorIndex = 0;
+
+    setInterval(() => {
+      colorIndex = (colorIndex + 1) % colors.length;
+      ticker.style.background = colors[colorIndex];
+    }, 5000); // يغير اللون كل 5 ثواني
+  </script>
+
+</body>
+</html>
